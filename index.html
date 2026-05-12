@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>만신의 사주풀이 · 무료 사주팔자</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 만세력 계산용 라이브러리 (양력/음력 변환 + 사주 명식) -->
+  <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>만신의 사주풀이</h1>
+      <p class="subtitle">만년을 살아온 신령이 그대의 사주를 풀어드립니다</p>
+      <p id="quotaInfo" class="quota">오늘 남은 무료 풀이 횟수: <span id="remaining">…</span> / 100</p>
+    </header>
+
+    <!-- 입력 폼 -->
+    <section id="formSection" class="card">
+      <form id="sajuForm">
+        <div class="row">
+          <label>이름 (한글) *</label>
+          <input type="text" id="nameKo" required maxlength="20" placeholder="홍길동" />
+        </div>
+
+        <div class="row">
+          <label>이름 (한자, 선택)</label>
+          <input type="text" id="nameHanja" maxlength="20" placeholder="洪吉童" />
+        </div>
+
+        <div class="row">
+          <label>성별 *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="gender" value="남" required /> 남</label>
+            <label><input type="radio" name="gender" value="여" /> 여</label>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>달력 종류 *</label>
+          <div class="radio-group">
+            <label><input type="radio" name="calendar" value="양력" checked /> 양력</label>
+            <label><input type="radio" name="calendar" value="음력" /> 음력</label>
+          </div>
+        </div>
+
+        <div class="row grid3">
+          <div>
+            <label>년 *</label>
+            <input type="number" id="year" required min="1900" max="2100" placeholder="1990" />
+          </div>
+          <div>
+            <label>월 *</label>
+            <input type="number" id="month" required min="1" max="12" placeholder="5" />
+          </div>
+          <div>
+            <label>일 *</label>
+            <input type="number" id="day" required min="1" max="31" placeholder="15" />
+          </div>
+        </div>
+
+        <div class="row">
+          <label>태어난 시간</label>
+          <div class="time-group">
+            <label class="checkbox"><input type="checkbox" id="unknownTime" /> 시간 모름</label>
+            <div class="grid2" id="timeInputs">
+              <input type="number" id="hour" min="0" max="23" placeholder="시 (0-23)" />
+              <input type="number" id="minute" min="0" max="59" placeholder="분 (0-59)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <label>꼭 물어보고 싶은 것 (1가지, 선택)</label>
+          <textarea id="question" maxlength="200" rows="3" placeholder="예: 올해 이직을 하면 좋을까요? (최대 200자)"></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="primary">사주 풀이 시작하기</button>
+      </form>
+    </section>
+
+    <!-- 결과 영역 -->
+    <section id="resultSection" class="card hidden">
+      <div id="myeongsik" class="myeongsik"></div>
+      <div id="aiResult" class="ai-result"></div>
+      <div id="progress" class="progress hidden">
+        <p id="progressText"></p>
+        <button id="nextBtn" class="primary">다음 ▶</button>
+      </div>
+      <button id="restartBtn" class="secondary hidden">처음으로</button>
+    </section>
+
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>만신께서 그대의 사주를 살피고 계십니다…</p>
+    </div>
+
+    <div id="message" class="message hidden"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
