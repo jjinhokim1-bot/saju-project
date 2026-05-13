@@ -8,7 +8,6 @@ function calcSaju({ calendar, year, month, day, hour, minute, unknownTime }) {
     solar = Solar.fromYmd(year, month, day);
   }
 
-  // 시간 모르면 12시(午時)로 가정하되, 표시는 '시주 없음'
   const h = unknownTime ? 12 : hour;
   const m = unknownTime ? 0 : (minute || 0);
 
@@ -28,7 +27,6 @@ function calcSaju({ calendar, year, month, day, hour, minute, unknownTime }) {
   };
 }
 
-// ============ 13단계 목차 ============
 const STEPS = [
   '사주팔자 전체적 분석 (나의 타고난 그릇과 운명)',
   '음양오행 (나의 기질과 장단점 파악)',
@@ -45,29 +43,44 @@ const STEPS = [
   '인생상담 (사주로 본 삶의 방향과 만신의 진심 어린 조언)'
 ];
 
-// ============ 상태 ============
-let currentSession = null; // { userInfo, saju, history: [{role, text}], stepIndex }
-
-// ============ DOM ============
+let currentSession = null;
 const $ = (id) => document.getElementById(id);
 
-// 잔여 횟수 표시
+// ============ 화면 전환 ============
+function showMainContainer() {
+  $('landingSection').style.display = 'none';
+  $('mainContainer').classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showLandingSection() {
+  $('mainContainer').classList.remove('active');
+  $('landingSection').style.display = 'flex';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('goToFormBtn').addEventListener('click', showMainContainer);
+$('backToLandingBtn').addEventListener('click', showLandingSection);
+
+// ============ 잔여 횟수 ============
 async function loadQuota() {
   try {
     const res = await fetch('/.netlify/functions/status');
     const data = await res.json();
     $('remaining').textContent = data.remaining;
+    $('remainingLanding').textContent = data.remaining;
     if (data.remaining <= 0) {
       $('submitBtn').disabled = true;
       $('submitBtn').textContent = '오늘의 무료 풀이가 모두 소진되었습니다';
     }
   } catch (e) {
     $('remaining').textContent = '?';
+    $('remainingLanding').textContent = '?';
   }
 }
 loadQuota();
 
-// 시간 모름 체크박스
+// ============ 시간 모름 ============
 $('unknownTime').addEventListener('change', (e) => {
   const disabled = e.target.checked;
   $('hour').disabled = disabled;
@@ -75,7 +88,7 @@ $('unknownTime').addEventListener('change', (e) => {
   if (disabled) { $('hour').value = ''; $('minute').value = ''; }
 });
 
-// 폼 제출
+// ============ 폼 제출 ============
 $('sajuForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMessage();
@@ -97,7 +110,6 @@ $('sajuForm').addEventListener('submit', async (e) => {
     return;
   }
 
-  // 사주 명식 계산
   let saju;
   try {
     saju = calcSaju({ calendar, year, month, day, hour, minute, unknownTime });
@@ -108,23 +120,13 @@ $('sajuForm').addEventListener('submit', async (e) => {
 
   const userInfo = { nameKo, nameHanja, gender, calendar, year, month, day, hour, minute, unknownTime, question };
 
-  // 첫 호출: 명식 + 목차 브리핑
   showLoading(true);
   try {
-    const res = await callSaju({
-      action: 'start',
-      userInfo,
-      saju
-    });
-
-    if (!res.ok) {
-      handleApiError(res);
-      return;
-    }
+    const res = await callSaju({ action: 'start', userInfo, saju });
+    if (!res.ok) { handleApiError(res); return; }
 
     currentSession = {
-      userInfo,
-      saju,
+      userInfo, saju,
       sessionId: res.sessionId,
       history: [{ role: 'model', text: res.text }],
       stepIndex: 0
@@ -139,7 +141,7 @@ $('sajuForm').addEventListener('submit', async (e) => {
   }
 });
 
-// 다음 버튼
+// ============ 다음 ============
 $('nextBtn').addEventListener('click', async () => {
   if (!currentSession) return;
   hideMessage();
@@ -154,11 +156,7 @@ $('nextBtn').addEventListener('click', async () => {
       saju: currentSession.saju,
       history: currentSession.history
     });
-
-    if (!res.ok) {
-      handleApiError(res);
-      return;
-    }
+    if (!res.ok) { handleApiError(res); return; }
 
     currentSession.history.push({ role: 'user', text: '다음' });
     currentSession.history.push({ role: 'model', text: res.text });
@@ -173,14 +171,16 @@ $('nextBtn').addEventListener('click', async () => {
   }
 });
 
-// 처음으로
+// ============ 재시작 ============
 $('restartBtn').addEventListener('click', () => {
   currentSession = null;
   $('resultSection').classList.add('hidden');
   $('formSection').classList.remove('hidden');
   $('aiResult').innerHTML = '';
   $('myeongsik').innerHTML = '';
-  window.scrollTo(0, 0);
+  $('restartBtn').classList.add('hidden');
+  $('progress').classList.add('hidden');
+  showLandingSection();
 });
 
 // ============ 백엔드 호출 ============
@@ -229,7 +229,6 @@ function appendStep(text, idx) {
     `<div class="step-block"><h3>📖 ${idx}. ${stepName}</h3>${formatText(text)}</div>`);
   showProgress();
 
-  // 결과 영역으로 스크롤
   setTimeout(() => {
     const blocks = document.querySelectorAll('.step-block');
     blocks[blocks.length - 1]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -249,7 +248,6 @@ function showProgress() {
 }
 
 function formatText(text) {
-  // 줄바꿈 보존 + HTML escape
   const escaped = text
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -257,15 +255,10 @@ function formatText(text) {
   return `<div>${escaped.replace(/\n/g, '<br/>')}</div>`;
 }
 
-// ============ 메시지 ============
-function showLoading(on) {
-  $('loading').classList.toggle('hidden', !on);
-}
+function showLoading(on) { $('loading').classList.toggle('hidden', !on); }
 function showMessage(text, isError = false) {
   $('message').textContent = text;
   $('message').classList.remove('hidden');
   $('message').classList.toggle('error', isError);
 }
-function hideMessage() {
-  $('message').classList.add('hidden');
-}
+function hideMessage() { $('message').classList.add('hidden'); }

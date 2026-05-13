@@ -4,23 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>만신의 사주풀이 · 무료 사주팔자</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <!-- 만세력 계산용 라이브러리 (양력/음력 변환 + 사주 명식) -->
   <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.6.12/lunar.js"></script>
 </head>
 <body>
-  <main class="container">
+
+  <!-- ============ 랜딩(홈) 섹션 ============ -->
+  <section id="landingSection" class="landing">
+    <div class="landing-inner">
+      <div class="landing-symbol">命</div>
+      <div class="landing-divider"></div>
+      <h1 class="landing-title">만신<span class="dot">·</span>萬神</h1>
+      <p class="landing-subtitle">만년을 살아온 신령이<br/>그대의 사주를 풀어드립니다</p>
+
+      <div class="landing-features">
+        <div class="feature">
+          <div class="feature-num">壹</div>
+          <div class="feature-label">정통 명리학</div>
+          <div class="feature-desc">사주팔자 8글자를<br/>정확히 세워드립니다</div>
+        </div>
+        <div class="feature">
+          <div class="feature-num">貳</div>
+          <div class="feature-label">13단계 풀이</div>
+          <div class="feature-desc">기질부터 평생 운까지<br/>깊이 있게 살펴드립니다</div>
+        </div>
+        <div class="feature">
+          <div class="feature-num">參</div>
+          <div class="feature-label">완전 무료</div>
+          <div class="feature-desc">하루 100명에게<br/>온정의 풀이를 드립니다</div>
+        </div>
+      </div>
+
+      <button id="goToFormBtn" class="landing-btn">
+        <span>사주팔자 보러 가기</span>
+        <span class="arrow">▼</span>
+      </button>
+
+      <p class="landing-quota">오늘 남은 무료 풀이: <span id="remainingLanding">…</span> / 100</p>
+    </div>
+    <div class="landing-deco-top"></div>
+    <div class="landing-deco-bottom"></div>
+  </section>
+
+  <!-- ============ 사주 입력/결과 섹션 ============ -->
+  <main class="container" id="mainContainer">
     <header class="hero">
-      <h1>만신의 사주풀이</h1>
-      <p class="subtitle">만년을 살아온 신령이 그대의 사주를 풀어드립니다</p>
-      <p id="quotaInfo" class="quota">오늘 남은 무료 풀이 횟수: <span id="remaining">…</span> / 100</p>
+      <div class="hero-symbol">命</div>
+      <h2>그대의 사주를 알려다오</h2>
+      <p class="subtitle">정성껏 정보를 적어 만신께 올리거라</p>
+      <p id="quotaInfo" class="quota">오늘 남은 무료 풀이: <span id="remaining">…</span> / 100</p>
     </header>
 
-    <!-- 입력 폼 -->
     <section id="formSection" class="card">
       <form id="sajuForm">
         <div class="row">
-          <label>이름 (한글) *</label>
+          <label>이름 (한글) <span class="req">*</span></label>
           <input type="text" id="nameKo" required maxlength="20" placeholder="홍길동" />
         </div>
 
@@ -30,7 +71,7 @@
         </div>
 
         <div class="row">
-          <label>성별 *</label>
+          <label>성별 <span class="req">*</span></label>
           <div class="radio-group">
             <label><input type="radio" name="gender" value="남" required /> 남</label>
             <label><input type="radio" name="gender" value="여" /> 여</label>
@@ -38,7 +79,7 @@
         </div>
 
         <div class="row">
-          <label>달력 종류 *</label>
+          <label>달력 종류 <span class="req">*</span></label>
           <div class="radio-group">
             <label><input type="radio" name="calendar" value="양력" checked /> 양력</label>
             <label><input type="radio" name="calendar" value="음력" /> 음력</label>
@@ -47,15 +88,15 @@
 
         <div class="row grid3">
           <div>
-            <label>년 *</label>
+            <label>년 <span class="req">*</span></label>
             <input type="number" id="year" required min="1900" max="2100" placeholder="1990" />
           </div>
           <div>
-            <label>월 *</label>
+            <label>월 <span class="req">*</span></label>
             <input type="number" id="month" required min="1" max="12" placeholder="5" />
           </div>
           <div>
-            <label>일 *</label>
+            <label>일 <span class="req">*</span></label>
             <input type="number" id="day" required min="1" max="31" placeholder="15" />
           </div>
         </div>
@@ -77,10 +118,10 @@
         </div>
 
         <button type="submit" id="submitBtn" class="primary">사주 풀이 시작하기</button>
+        <button type="button" id="backToLandingBtn" class="secondary">처음 화면으로</button>
       </form>
     </section>
 
-    <!-- 결과 영역 -->
     <section id="resultSection" class="card hidden">
       <div id="myeongsik" class="myeongsik"></div>
       <div id="aiResult" class="ai-result"></div>
@@ -98,6 +139,10 @@
 
     <div id="message" class="message hidden"></div>
   </main>
+
+  <footer class="footer">
+    <p>萬神 · 본 풀이는 인공지능이 명리학을 바탕으로 풀어내는 참고용 안내입니다</p>
+  </footer>
 
   <script src="app.js"></script>
 </body>
