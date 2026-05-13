@@ -3,7 +3,7 @@ import { getStore } from '@netlify/blobs';
 import crypto from 'crypto';
 
 const DAILY_LIMIT = 100;
-const MODEL = 'gemini-1.5-flash'; // 무료 할당량 넉넉. 필요하면 'gemini-1.5-pro'로 변경 가능
+const MODEL = 'gemini-2.5-flash'; // 무료 할당량 넉넉. 필요하면 'gemini-1.5-pro'로 변경 가능
 
 const STEPS = [
   '사주팔자 전체적 분석 (나의 타고난 그릇과 운명)',
