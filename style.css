@@ -182,15 +182,90 @@ body {
   letter-spacing: 0.1em;
 }
 
+/* ============ 운세 종류 선택 ============ */
+.fortune-type-section {
+  display: none;
+  min-height: 100vh;
+  padding: 64px 0 40px;
+  animation: fadeIn 0.5s ease-out;
+}
+.fortune-type-section.active { display: block; }
+
+.fortune-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.fortune-card {
+  text-align: left;
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 24px 24px 22px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.fortune-card:hover {
+  border-color: var(--gold);
+  background: #fffdf7;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(184, 152, 90, 0.15);
+}
+
+.fortune-card-num {
+  display: inline-block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 12px;
+  font-family: 'Nanum Myeongjo', serif;
+  letter-spacing: 0.05em;
+}
+
+.fortune-card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+}
+
+.fortune-card-desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  margin-bottom: 14px;
+  font-weight: 400;
+}
+
+.fortune-card-badge {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--gold);
+  background: rgba(184, 152, 90, 0.08);
+  padding: 4px 10px;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+.back-btn { max-width: 280px; margin: 0 auto; display: block; }
+
 /* ============ 메인 컨테이너 ============ */
 .container {
   max-width: 640px;
   margin: 0 auto;
   padding: 64px 24px 40px;
-  display: none;
 }
 
-.container.active { display: block; animation: fadeIn 0.6s ease-out; }
+#mainContainer { display: none; }
+#mainContainer.active { display: block; animation: fadeIn 0.6s ease-out; }
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -230,6 +305,20 @@ body {
   color: var(--ink-soft);
   letter-spacing: 0.08em;
 }
+
+/* ============ 선택한 운세 종류 배너 ============ */
+.selected-type-banner {
+  background: #fffdf7;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+.selected-type-banner strong { color: var(--gold); font-weight: 700; }
 
 /* ============ 카드 ============ */
 .card {
@@ -463,4 +552,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .hero h2 { font-size: 22px; }
   .hero-symbol { font-size: 40px; }
   .card { padding: 28px 20px; }
+  .fortune-card { padding: 20px; }
+  .fortune-card-title { font-size: 16px; }
 }

@@ -28,8 +28,8 @@
         </div>
         <div class="feature">
           <div class="feature-num">貳</div>
-          <div class="feature-label">13단계 풀이</div>
-          <div class="feature-desc">기질부터 평생 운까지<br/>깊이 있게 살펴드립니다</div>
+          <div class="feature-label">맞춤형 풀이</div>
+          <div class="feature-desc">원하는 운세만<br/>골라서 보실 수 있습니다</div>
         </div>
         <div class="feature">
           <div class="feature-num">參</div>
@@ -38,7 +38,7 @@
         </div>
       </div>
 
-      <button id="goToFormBtn" class="landing-btn">
+      <button id="goToFortuneTypeBtn" class="landing-btn">
         <span>사주팔자 보러 가기</span>
         <span class="arrow">▼</span>
       </button>
@@ -49,17 +49,69 @@
     <div class="landing-deco-bottom"></div>
   </section>
 
+  <!-- ============ 운세 종류 선택 화면 ============ -->
+  <section id="fortuneTypeSection" class="fortune-type-section">
+    <div class="container">
+      <header class="hero">
+        <div class="hero-symbol">卜</div>
+        <h2>어떤 풀이를 원하느냐?</h2>
+        <p class="subtitle">보고자 하는 운세를 골라다오</p>
+      </header>
+
+      <div class="fortune-cards">
+        <button class="fortune-card" data-type="full">
+          <div class="fortune-card-num">壹</div>
+          <div class="fortune-card-title">종합 사주 (13단계)</div>
+          <div class="fortune-card-desc">기질부터 평생 운까지 가장 깊이 있게 풀어내는 정통 사주풀이. 13단계를 하나씩 살펴드립니다.</div>
+          <div class="fortune-card-badge">자세히 · 약 10~15분 소요</div>
+        </button>
+
+        <button class="fortune-card" data-type="summary">
+          <div class="fortune-card-num">貳</div>
+          <div class="fortune-card-title">한 장 요약 사주</div>
+          <div class="fortune-card-desc">그대의 사주 핵심을 한 장에 담아 빠르게 풀이해드립니다. 시간이 없을 때 좋습니다.</div>
+          <div class="fortune-card-badge">간결히 · 약 2~3분 소요</div>
+        </button>
+
+        <button class="fortune-card" data-type="today">
+          <div class="fortune-card-num">參</div>
+          <div class="fortune-card-title">오늘의 운세</div>
+          <div class="fortune-card-desc">오늘 하루 그대에게 찾아올 기운과 조심해야 할 것들을 알려드립니다.</div>
+          <div class="fortune-card-badge">매일 · 약 1~2분 소요</div>
+        </button>
+
+        <button class="fortune-card" data-type="year">
+          <div class="fortune-card-num">肆</div>
+          <div class="fortune-card-title">올해의 운세</div>
+          <div class="fortune-card-desc">2026년 한 해 동안 그대에게 펼쳐질 큰 흐름과 월별 주요 길흉을 살펴드립니다.</div>
+          <div class="fortune-card-badge">연간 · 약 2~3분 소요</div>
+        </button>
+
+        <button class="fortune-card" data-type="newstart">
+          <div class="fortune-card-num">伍</div>
+          <div class="fortune-card-title">새로운 시작 운세</div>
+          <div class="fortune-card-desc">창업·이직·결혼·이사 등 인생의 새 출발을 앞두고 있을 때 그 길의 길흉을 풀어드립니다.</div>
+          <div class="fortune-card-badge">결단 · 약 2~3분 소요</div>
+        </button>
+      </div>
+
+      <button id="backFromTypeBtn" class="secondary back-btn">처음 화면으로</button>
+    </div>
+  </section>
+
   <!-- ============ 사주 입력/결과 섹션 ============ -->
   <main class="container" id="mainContainer">
     <header class="hero">
       <div class="hero-symbol">命</div>
-      <h2>그대의 사주를 알려다오</h2>
-      <p class="subtitle">정성껏 정보를 적어 만신께 올리거라</p>
+      <h2 id="formHeading">그대의 사주를 알려다오</h2>
+      <p class="subtitle" id="formSubheading">정성껏 정보를 적어 만신께 올리거라</p>
       <p id="quotaInfo" class="quota">오늘 남은 무료 풀이: <span id="remaining">…</span> / 100</p>
     </header>
 
     <section id="formSection" class="card">
       <form id="sajuForm">
+        <div class="selected-type-banner" id="selectedTypeBanner"></div>
+
         <div class="row">
           <label>이름 (한글) <span class="req">*</span></label>
           <input type="text" id="nameKo" required maxlength="20" placeholder="홍길동" />
@@ -113,12 +165,12 @@
         </div>
 
         <div class="row">
-          <label>꼭 물어보고 싶은 것 (1가지, 선택)</label>
+          <label id="questionLabel">꼭 물어보고 싶은 것 (1가지, 선택)</label>
           <textarea id="question" maxlength="200" rows="3" placeholder="예: 올해 이직을 하면 좋을까요? (최대 200자)"></textarea>
         </div>
 
         <button type="submit" id="submitBtn" class="primary">사주 풀이 시작하기</button>
-        <button type="button" id="backToLandingBtn" class="secondary">처음 화면으로</button>
+        <button type="button" id="backToTypeBtn" class="secondary">운세 종류 다시 고르기</button>
       </form>
     </section>
 

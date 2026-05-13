@@ -27,6 +27,40 @@ function calcSaju({ calendar, year, month, day, hour, minute, unknownTime }) {
   };
 }
 
+// ============ 운세 종류 정의 ============
+const FORTUNE_TYPES = {
+  full: {
+    name: '종합 사주 (13단계)',
+    multiStep: true,
+    questionPlaceholder: '예: 올해 이직을 하면 좋을까요? (최대 200자)',
+    questionLabel: '꼭 물어보고 싶은 것 (1가지, 선택)'
+  },
+  summary: {
+    name: '한 장 요약 사주',
+    multiStep: false,
+    questionPlaceholder: '예: 제 인생의 핵심을 알고 싶어요. (최대 200자)',
+    questionLabel: '추가로 듣고 싶은 것 (선택)'
+  },
+  today: {
+    name: '오늘의 운세',
+    multiStep: false,
+    questionPlaceholder: '예: 오늘 중요한 미팅이 있어요. (최대 200자)',
+    questionLabel: '오늘 특별히 궁금한 것 (선택)'
+  },
+  year: {
+    name: '올해의 운세 (2026년)',
+    multiStep: false,
+    questionPlaceholder: '예: 올해 결혼해도 될까요? (최대 200자)',
+    questionLabel: '올해 특별히 궁금한 것 (선택)'
+  },
+  newstart: {
+    name: '새로운 시작 운세',
+    multiStep: false,
+    questionPlaceholder: '꼭 적어주세요! 예: 다음 달에 카페를 창업합니다. (최대 200자)',
+    questionLabel: '시작하려는 일 (반드시 적어주세요)'
+  }
+};
+
 const STEPS = [
   '사주팔자 전체적 분석 (나의 타고난 그릇과 운명)',
   '음양오행 (나의 기질과 장단점 파악)',
@@ -44,23 +78,65 @@ const STEPS = [
 ];
 
 let currentSession = null;
+let selectedFortuneType = null;
 const $ = (id) => document.getElementById(id);
 
 // ============ 화면 전환 ============
-function showMainContainer() {
+function showLanding() {
+  $('landingSection').style.display = 'flex';
+  $('fortuneTypeSection').classList.remove('active');
+  $('mainContainer').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showFortuneType() {
   $('landingSection').style.display = 'none';
+  $('fortuneTypeSection').classList.add('active');
+  $('mainContainer').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showMainForm() {
+  $('landingSection').style.display = 'none';
+  $('fortuneTypeSection').classList.remove('active');
   $('mainContainer').classList.add('active');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function showLandingSection() {
-  $('mainContainer').classList.remove('active');
-  $('landingSection').style.display = 'flex';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+$('goToFortuneTypeBtn').addEventListener('click', showFortuneType);
+$('backFromTypeBtn').addEventListener('click', showLanding);
+$('backToTypeBtn').addEventListener('click', () => {
+  selectedFortuneType = null;
+  showFortuneType();
+});
 
-$('goToFormBtn').addEventListener('click', showMainContainer);
-$('backToLandingBtn').addEventListener('click', showLandingSection);
+// 운세 카드 클릭
+document.querySelectorAll('.fortune-card').forEach(card => {
+  card.addEventListener('click', () => {
+    const type = card.getAttribute('data-type');
+    selectedFortuneType = type;
+    setupFormForType(type);
+    showMainForm();
+  });
+});
+
+function setupFormForType(type) {
+  const cfg = FORTUNE_TYPES[type];
+  if (!cfg) return;
+
+  $('selectedTypeBanner').innerHTML = `현재 선택: <strong>${cfg.name}</strong>`;
+  $('questionLabel').textContent = cfg.questionLabel;
+  $('question').placeholder = cfg.questionPlaceholder;
+
+  // 결과/폼 초기화
+  $('resultSection').classList.add('hidden');
+  $('formSection').classList.remove('hidden');
+  $('aiResult').innerHTML = '';
+  $('myeongsik').innerHTML = '';
+  $('restartBtn').classList.add('hidden');
+  $('progress').classList.add('hidden');
+  hideMessage();
+}
 
 // ============ 잔여 횟수 ============
 async function loadQuota() {
@@ -93,6 +169,12 @@ $('sajuForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideMessage();
 
+  if (!selectedFortuneType) {
+    showMessage('운세 종류를 먼저 선택해주세요.', true);
+    showFortuneType();
+    return;
+  }
+
   const nameKo = $('nameKo').value.trim();
   const nameHanja = $('nameHanja').value.trim();
   const gender = document.querySelector('input[name="gender"]:checked')?.value;
@@ -110,6 +192,12 @@ $('sajuForm').addEventListener('submit', async (e) => {
     return;
   }
 
+  // 새 시작 운세는 질문 필수
+  if (selectedFortuneType === 'newstart' && !question) {
+    showMessage('시작하려는 일을 적어주세요. (예: 다음 달에 카페를 창업합니다)', true);
+    return;
+  }
+
   let saju;
   try {
     saju = calcSaju({ calendar, year, month, day, hour, minute, unknownTime });
@@ -122,10 +210,16 @@ $('sajuForm').addEventListener('submit', async (e) => {
 
   showLoading(true);
   try {
-    const res = await callSaju({ action: 'start', userInfo, saju });
+    const res = await callSaju({
+      action: 'start',
+      fortuneType: selectedFortuneType,
+      userInfo,
+      saju
+    });
     if (!res.ok) { handleApiError(res); return; }
 
     currentSession = {
+      fortuneType: selectedFortuneType,
       userInfo, saju,
       sessionId: res.sessionId,
       history: [{ role: 'model', text: res.text }],
@@ -150,6 +244,7 @@ $('nextBtn').addEventListener('click', async () => {
   try {
     const res = await callSaju({
       action: 'next',
+      fortuneType: currentSession.fortuneType,
       sessionId: currentSession.sessionId,
       stepIndex: currentSession.stepIndex,
       userInfo: currentSession.userInfo,
@@ -174,13 +269,14 @@ $('nextBtn').addEventListener('click', async () => {
 // ============ 재시작 ============
 $('restartBtn').addEventListener('click', () => {
   currentSession = null;
+  selectedFortuneType = null;
   $('resultSection').classList.add('hidden');
   $('formSection').classList.remove('hidden');
   $('aiResult').innerHTML = '';
   $('myeongsik').innerHTML = '';
   $('restartBtn').classList.add('hidden');
   $('progress').classList.add('hidden');
-  showLandingSection();
+  showLanding();
 });
 
 // ============ 백엔드 호출 ============
@@ -199,7 +295,8 @@ function handleApiError(res) {
     showMessage('오늘의 무료 사주 보기가 모두 소진되었습니다. 내일 자정 이후 다시 찾아주세요.', true);
     $('submitBtn').disabled = true;
   } else if (res.status === 409 && res.reason === 'duplicate') {
-    showMessage('이미 동일한 정보로 사주 풀이가 진행된 적이 있습니다. 한 사람당 1회만 풀이 가능합니다.', true);
+    const hoursLeft = res.hoursLeft || '얼마간';
+    showMessage(`같은 정보로 이미 풀이를 받으셨습니다. 약 ${hoursLeft}시간 뒤에 다시 받아보실 수 있습니다.`, true);
   } else {
     showMessage(res.error || '알 수 없는 오류가 발생했습니다.', true);
   }
@@ -219,8 +316,18 @@ function renderStart(saju, text) {
     일간(나): <strong>${saju.dayMaster}</strong>
   `;
 
-  $('aiResult').innerHTML = `<div class="step-block"><h3>📖 시작</h3>${formatText(text)}</div>`;
-  showProgress();
+  const cfg = FORTUNE_TYPES[currentSession.fortuneType];
+  const heading = cfg.multiStep ? '📖 시작 (목차 안내)' : `📖 ${cfg.name}`;
+  $('aiResult').innerHTML = `<div class="step-block"><h3>${heading}</h3>${formatText(text)}</div>`;
+
+  // 단일 응답이면 "다음" 안 보이고 바로 처음으로 버튼
+  if (!cfg.multiStep) {
+    $('progress').classList.add('hidden');
+    $('restartBtn').classList.remove('hidden');
+    showMessage('🙏 풀이가 끝났단다. 부디 만신의 말이 그대의 길에 등불이 되기를…');
+  } else {
+    showProgress();
+  }
 }
 
 function appendStep(text, idx) {
